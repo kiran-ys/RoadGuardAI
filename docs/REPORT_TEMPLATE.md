@@ -19,11 +19,18 @@ Road deterioration — potholes, longitudinal, transverse and alligator cracks �
 5. Compare lightweight models and study robustness and generalization to Indian roads.
 
 ## 2. Literature Survey
+> Entries marked † were found by web search; open each link and confirm the exact title and authors before submitting.
+
 | # | Work | Method | Limitation addressed by RoadGuard AI |
 |---|---|---|---|
-| 1 | Arya et al., RDD2022 dataset (Geoscience Data Journal, 2024) | Multi-country road damage dataset | — (our training data) |
-| 2 | [Paper] | [Method] | [Gap] |
-| 3 | [Paper] | [Method] | [Gap] |
+| 1 | Maeda et al., 2018, Computer-Aided Civil and Infrastructure Engineering 33(12) | CNN object detector on 9,053 smartphone road images from Japan; 8 damage types; ran on a smartphone | Detection only; no severity or repair priority |
+| 2 | Arya et al., RDD2022, Geoscience Data Journal, 2024 | Multi-country road damage dataset (Japan, India, Czech, Norway, USA, China) | Dataset only; our training data |
+| 3 | † "YOLOv8-Based Visual Detection of Road Hazards: Potholes, Sewer Covers, and Manholes", arXiv:2311.00073 (Pune, India) | Compares YOLOv8 with YOLOv5 and YOLOv7 | Detection only; no maintenance ranking |
+| 4 | † arXiv:2406.07674 | YOLOv5 and YOLOv8 for crack classification on RDD2022 | No severity estimation or dashboard |
+| 5 | † Innovative Infrastructure Solutions, 2024 (Springer, s41062-024-01370-3) | Image processing to quantify distress severity, ranked with AHP | Hand-crafted features; RoadGuard AI uses deep-learning detection |
+| 6 | † Ullah, Amir, Henry (Taylor & Francis chapter) | ResNet50 classifies alligator cracks and raveling with High/Medium/Low severity | Classification of whole images; no localisation, GPS or priority |
+
+**Gap:** earlier work either detects damage or grades severity, but rarely combines detection, severity, an explainable priority score and a geotagged dashboard in one system, or tests how well public-data models transfer to Indian roads.
 
 ## 3. Dataset
 - **Source:** RDD2022 (CC BY-SA 4.0) — India and Czech subsets.
@@ -79,6 +86,10 @@ Python, PyTorch, Ultralytics YOLO, OpenCV, Flask, SQLite, Leaflet, Chart.js.
 RoadGuard AI moves beyond simple defect detection toward scalable, explainable, data-driven road maintenance intelligence.
 
 ## References
-1. D. Arya et al., "RDD2022: A multi-national image dataset for automatic road damage detection," Geoscience Data Journal, 2024.
-2. Ultralytics YOLO documentation, https://docs.ultralytics.com
-3. [More]
+1. H. Maeda, Y. Sekimoto, T. Seto, T. Kashiyama, H. Omata, "Road Damage Detection and Classification Using Deep Neural Networks with Smartphone Images," Computer-Aided Civil and Infrastructure Engineering, vol. 33, no. 12, pp. 1127–1141, 2018. doi:10.1111/mice.12387
+2. D. Arya et al., "RDD2022: A multi-national image dataset for automatic road damage detection," Geoscience Data Journal, 2024.
+3. † "YOLOv8-Based Visual Detection of Road Hazards: Potholes, Sewer Covers, and Manholes," arXiv:2311.00073, 2023.
+4. † arXiv:2406.07674 (YOLOv5/YOLOv8 crack classification on RDD2022), 2024.
+5. † Innovative Infrastructure Solutions, Springer, 2024, doi:10.1007/s41062-024-01370-3.
+6. † Ullah, Amir, Henry, "Automated classification and severity assessment of alligator cracks and raveling in asphalt pavement using ResNet50," Taylor & Francis (CRC Press) chapter, doi:10.1201/9781003595120-199.
+7. Ultralytics YOLO documentation, https://docs.ultralytics.com

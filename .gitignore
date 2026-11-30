@@ -6,3 +6,4 @@ datasets/
 *.db
 *.pt
 results_dryrun/
+.claude/
