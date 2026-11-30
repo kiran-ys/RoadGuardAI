@@ -9,6 +9,10 @@ DB_PATH = Path(os.environ.get("ROADGUARD_DB", BASE_DIR / "roadguard.db"))
 MODEL_PATH = os.environ.get("ROADGUARD_MODEL", str(BASE_DIR / "weights" / "best.pt"))
 # 0.20 maximises F1 on the validation set for the trained YOLO11n (best 0.194)
 CONF_THRESHOLD = float(os.environ.get("ROADGUARD_CONF", 0.20))
+# Video: how many frames per second get detection, and the longest part processed.
+# Lower them on slow servers (the free Render plan uses 1 and 60).
+VIDEO_DETECT_FPS = float(os.environ.get("ROADGUARD_VIDEO_FPS", 5))
+VIDEO_MAX_SECONDS = int(os.environ.get("ROADGUARD_VIDEO_MAX_S", 120))
 
 # RDD2022 class codes -> readable names (order = YOLO class index)
 CLASS_NAMES = ["longitudinal_crack", "transverse_crack", "alligator_crack", "pothole"]

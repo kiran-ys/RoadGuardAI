@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 
 from . import database
-from .config import DISPLAY_NAMES
+from .config import DISPLAY_NAMES, VIDEO_DETECT_FPS, VIDEO_MAX_SECONDS
 from .priority import compute_priority
 from .severity import classify_severity
 
@@ -63,7 +63,7 @@ def _video_writer(out_path, fps, size):
 
 
 def process_video(path, detector, conn, out_path, lat=None, lon=None, road_type=None,
-                  detect_fps=5, store_every_s=3, max_seconds=120, conf=None):
+                  detect_fps=VIDEO_DETECT_FPS, store_every_s=3, max_seconds=VIDEO_MAX_SECONDS, conf=None):
     """Annotate a road video. Detection runs about detect_fps times a second (boxes are kept on the
     frames in between) so long videos finish on a slow CPU; detections are stored about once every
     store_every_s seconds to avoid saving the same pothole many times. Returns (results, output_path)."""

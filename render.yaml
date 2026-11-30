@@ -13,3 +13,7 @@ services:
         value: weights/best.onnx
       - key: ROADGUARD_DB
         value: /tmp/roadguard.db
+      - key: ROADGUARD_VIDEO_FPS   # free CPU is slow: detect once per second
+        value: "1"
+      - key: ROADGUARD_VIDEO_MAX_S
+        value: "60"

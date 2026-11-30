@@ -4,6 +4,7 @@
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <form class="card" action="/analyze" method="post" enctype="multipart/form-data">
   <label>Image or video<input type="file" name="file" accept="image/*,video/*" required></label>
+  <p class="muted small">Tip: short road videos (under 1 minute) work best; a video can take about a minute to analyse.</p>
   <div class="row">
     <label>Latitude (optional)<input name="lat" id="lat" placeholder="12.9716"></label>
     <label>Longitude (optional)<input name="lon" id="lon" placeholder="77.5946"></label>
@@ -15,6 +16,8 @@
     <option value="normal">Normal (20%) – dashcam / full road photos</option>
     <option value="high">High (10%) – close-ups, small images</option>
     <option value="very_high">Very high (5%) – show every possible damage</option></select></label>
-  <button type="submit">Analyze</button>
+  <button type="submit" id="go">Analyze</button>
+  <span id="busy" class="muted" hidden>Analysing… please wait (videos can take a minute)</span>
 </form>
+<script>document.querySelector("form").addEventListener("submit",()=>{const b=document.getElementById("go");b.disabled=true;b.textContent="Analysing…";document.getElementById("busy").hidden=false;});</script>
 {% endblock %}
