@@ -1,0 +1,6 @@
+condition,precision,recall,mAP50
+original,0.3599,0.3557,0.322
+dark,0.363,0.3182,0.3056
+bright,0.343,0.3233,0.2991
+shadow,0.3348,0.3196,0.287
+blur,0.2754,0.149,0.1322

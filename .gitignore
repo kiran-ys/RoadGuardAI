@@ -10,3 +10,8 @@ results_dryrun/
 deploy/space/
 .DS_Store
 train.log
+overnight.log
+MORNING_SUMMARY.txt
+deploy/space_url.txt
+train_v8n.log
+*.onnx

@@ -7,7 +7,8 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 DB_PATH = Path(os.environ.get("ROADGUARD_DB", BASE_DIR / "roadguard.db"))
 # Path to trained weights. Falls back to a generic model name so the app can still start.
 MODEL_PATH = os.environ.get("ROADGUARD_MODEL", str(BASE_DIR / "weights" / "best.pt"))
-CONF_THRESHOLD = float(os.environ.get("ROADGUARD_CONF", 0.25))
+# 0.20 maximises F1 on the validation set for the trained YOLO11n (best 0.194)
+CONF_THRESHOLD = float(os.environ.get("ROADGUARD_CONF", 0.20))
 
 # RDD2022 class codes -> readable names (order = YOLO class index)
 CLASS_NAMES = ["longitudinal_crack", "transverse_crack", "alligator_crack", "pothole"]

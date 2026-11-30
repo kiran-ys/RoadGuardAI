@@ -41,4 +41,15 @@ done
 echo "== 6. Rebuild project report PDF =="
 $PY docs/build_project_report.py
 
+echo "== 7. End-to-end app test on real photos and video =="
+$PY scripts/e2e_test.py --weights weights/best.pt || echo "E2E TEST HAD FAILURES (see results/e2e_report.txt)"
+
+echo "== 8. Build deployment folder =="
+deploy/build_space.sh
+
+echo "== 9. Export a light ONNX model for free hosting (no PyTorch needed on the server) =="
+$PY -c "from ultralytics import YOLO; YOLO('weights/best.pt').export(format='onnx', imgsz=640, simplify=True, device='cpu')" \
+  && ls -lh weights/best.onnx || echo "ONNX EXPORT FAILED"
+echo "Online publishing: Hugging Face now needs a paid plan for server apps; choose a host in the morning."
+
 echo "All done. Results in results/, app model in weights/best.pt"

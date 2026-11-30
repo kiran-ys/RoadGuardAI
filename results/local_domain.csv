@@ -1,0 +1,4 @@
+test_set,precision,recall,f1,mAP50
+all public val,0.363,0.3589,0.3609,0.324
+India val (1546 images),0.425,0.3235,0.3674,0.3258
+Czech val (561 images),0.2691,0.3102,0.2882,0.2101

@@ -1,0 +1,21 @@
+END-TO-END TEST: ALL PASSED  (model: weights/best.pt)
+[PASS] upload page loads
+[PASS] image India_India_000055 -> 1 detections
+[PASS] image India_India_000061 -> 1 detections
+[PASS] image India_India_000109 -> 1 detections
+[PASS] image India_India_000168 -> 1 detections
+[PASS] image India_India_000173 -> 2 detections
+[PASS] image Czech_Czech_000086 -> 1 detections
+[PASS] image Czech_Czech_000296 -> 1 detections
+[PASS] image Czech_Czech_000406 -> 3 detections
+[PASS] image Czech_Czech_000454 -> 0 detections
+[PASS] image Czech_Czech_000568 -> 0 detections
+[PASS] model finds damage on most labelled images (8/10 images)
+[PASS] repeat report detected (max recurrence 2)
+[PASS] video analysis
+[PASS] dashboard loads
+[PASS] detections saved with GPS (23 rows)
+[PASS] status update
+Severity mix: {'High': 6, 'Low': 11, 'Medium': 6}   Priority bands: {'Urgent': 4, 'High': 16, 'Medium': 3}
+Total detections on 10 real images: 11
+Annotated samples saved in results/samples/ (18 images)

@@ -1,0 +1,2 @@
+model,precision,recall,f1,mAP50,mAP50_95,inference_ms,fps
+yolo11n,0.363,0.3589,0.3609,0.324,0.137,29.0,34.5
