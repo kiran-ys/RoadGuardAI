@@ -7,3 +7,6 @@ datasets/
 *.pt
 results_dryrun/
 .claude/
+deploy/space/
+.DS_Store
+train.log

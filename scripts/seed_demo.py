@@ -56,4 +56,7 @@ def main(n=60, path="demo.db", seed=7):
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(); ap.add_argument("--path", default="demo.db"); ap.add_argument("--n", type=int, default=60)
+    a = ap.parse_args()
+    main(a.n, a.path)

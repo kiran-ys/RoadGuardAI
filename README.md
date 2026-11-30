@@ -40,13 +40,17 @@ pip install -r requirements.txt
 pytest
 ```
 
-Data (download RDD2022 from its official source into `datasets/RDD2022`):
+Data: the old per-country links now return 403, so `download_rdd.py` pulls just the chosen countries
+out of the official 13 GB figshare zip (resumable; `--list` shows sizes).
 ```bash
+python scripts/download_rdd.py India Czech
 python scripts/prepare_rdd.py --src datasets/RDD2022 --out datasets/rdd_yolo --countries India Japan Czech
 python scripts/train.py --data datasets/rdd_yolo/data.yaml --models yolov8n.pt yolo11n.pt --epochs 50
 mkdir -p weights && cp runs/train/yolo11n/weights/best.pt weights/best.pt
 python scripts/evaluate.py --data datasets/rdd_yolo/data.yaml --weights runs/train/*/weights/best.pt
 python scripts/robustness.py --data datasets/rdd_yolo/data.yaml --weights weights/best.pt
+python scripts/domain_study.py --data datasets/rdd_yolo/data.yaml --weights weights/best.pt   # India vs Czech (+ --local later)
+python scripts/plot_results.py
 ```
 
 Web app:

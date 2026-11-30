@@ -7,10 +7,10 @@ Status key: ✅ done · 🔲 to do
 - ✅ Folder structure, config file, unit tests
 - **Done when:** `pytest` shows 3 passed on every laptop
 
-## Phase 2 — Dataset (Week 1–2) — code ✅, download pending
-- 🔲 Download RDD2022 (India, Japan, Czech subsets are enough to start)
-- 🔲 `python scripts/prepare_rdd.py ...` → YOLO format + `data.yaml`
-- 🔲 Count images per class (pothole, longitudinal, transverse, alligator)
+## Phase 2 — Dataset (Week 1–2) — RDD2022 ✅, local photos pending
+- ✅ Download RDD2022 India + Czech (10,535 images)
+- ✅ Converted to YOLO format (8,428 train / 2,107 val)
+- ✅ Class counts: pothole 3,384 · longitudinal 2,543 · alligator 2,182 · transverse 467 boxes
 - 🔲 Capture 100–200 local road photos with phone GPS on, label them (Roboflow or LabelImg)
 - **Done when:** `datasets/rdd_yolo/data.yaml` exists and a local test set is labelled
 
@@ -23,7 +23,7 @@ Status key: ✅ done · 🔲 to do
 ## Phase 4 — Severity & priority engine (Week 3) ✅
 - ✅ Severity from damage area + crack coverage (`roadguard/severity.py`)
 - ✅ Priority score 0–100 with explanation (`roadguard/priority.py`)
-- 🔲 Tune thresholds in `roadguard/config.py` using real detections
+- ✅ Thresholds calibrated on real data (33rd/66th percentiles per class)
 - **Done when:** Low/Medium/High labels match what the team sees by eye
 
 ## Phase 5 — Web app & database (Week 4) ✅
@@ -34,7 +34,7 @@ Status key: ✅ done · 🔲 to do
 
 ## Phase 6 — Dashboard (Week 5) ✅ (demo data: scripts/seed_demo.py)
 - ✅ Map, severity/type charts, maintenance queue, status updates
-- 🔲 Add sample geotagged data so the demo map looks full
+- ✅ Sample geotagged data (`scripts/seed_demo.py`); works offline
 - **Done when:** a full demo runs: upload → result → dashboard → mark Repaired
 
 ## Phase 7 — Research & evaluation (Week 5–6)

@@ -21,11 +21,13 @@ DISPLAY_NAMES = {
 
 # --- Severity: thresholds on the damage-area ratio (box area / image area) ---
 # (low_max, medium_max): ratio <= low_max -> Low, <= medium_max -> Medium, else High
+# Calibrated on RDD2022 India + Czech (10,535 images, 8,576 boxes): 33rd / 66th percentiles
+# per class, from scripts/calibrate_severity.py. Each level covers about a third of real damage.
 SEVERITY_THRESHOLDS = {
-    "longitudinal_crack": (0.02, 0.08),
-    "transverse_crack": (0.02, 0.08),
-    "alligator_crack": (0.015, 0.06),
-    "pothole": (0.01, 0.04),
+    "longitudinal_crack": (0.0095, 0.0213),
+    "transverse_crack": (0.0072, 0.0143),
+    "alligator_crack": (0.055, 0.1273),
+    "pothole": (0.0046, 0.0143),
 }
 SEVERITY_SCORE = {"Low": 1 / 3, "Medium": 2 / 3, "High": 1.0}
 

@@ -10,7 +10,7 @@ from roadguard import database
 def test_severity_levels():
     shape = (1000, 1000)
     assert classify_severity("pothole", (0, 0, 50, 50), shape).level == "Low"       # 0.25%
-    assert classify_severity("pothole", (0, 0, 150, 150), shape).level == "Medium"  # 2.25%
+    assert classify_severity("pothole", (0, 0, 100, 100), shape).level == "Medium"  # 1.0%
     assert classify_severity("pothole", (0, 0, 400, 400), shape).level == "High"    # 16%
 
 
