@@ -12,9 +12,9 @@ SEV_COLORS = {"Low": (217, 163, 79), "Medium": (51, 178, 242), "High": (46, 87, 
 
 
 def process_frame(frame, detector, conn, source_file, frame_index=0,
-                  lat=None, lon=None, road_type=None, save=True):
+                  lat=None, lon=None, road_type=None, save=True, conf=None):
     results = []
-    for det in detector.detect(frame):
+    for det in detector.detect(frame, conf=conf):
         x1, y1, x2, y2 = (int(v) for v in det.box)
         crop = frame[max(y1, 0):y2, max(x1, 0):x2]
         sev = classify_severity(det.damage_type, det.box, frame.shape, crop)
@@ -39,17 +39,17 @@ def process_frame(frame, detector, conn, source_file, frame_index=0,
     return frame, results
 
 
-def process_image(path, detector, conn, out_path, lat=None, lon=None, road_type=None):
+def process_image(path, detector, conn, out_path, lat=None, lon=None, road_type=None, conf=None):
     frame = cv2.imread(str(path))
     if frame is None:
         raise ValueError("Could not read image")
-    frame, results = process_frame(frame, detector, conn, Path(path).name, 0, lat, lon, road_type)
+    frame, results = process_frame(frame, detector, conn, Path(path).name, 0, lat, lon, road_type, conf=conf)
     cv2.imwrite(str(out_path), frame)
     return results
 
 
 def process_video(path, detector, conn, out_path, lat=None, lon=None, road_type=None,
-                  sample_every=15):
+                  sample_every=15, conf=None):
     """Annotate every frame; store detections only on sampled frames to avoid duplicates."""
     cap = cv2.VideoCapture(str(path))
     fps = cap.get(cv2.CAP_PROP_FPS) or 25
@@ -62,7 +62,7 @@ def process_video(path, detector, conn, out_path, lat=None, lon=None, road_type=
             break
         store = i % sample_every == 0
         frame, res = process_frame(frame, detector, conn, Path(path).name, i, lat, lon,
-                                   road_type, save=store)
+                                   road_type, save=store, conf=conf)
         if store:
             all_results.extend(res)
         writer.write(frame)

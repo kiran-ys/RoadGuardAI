@@ -25,7 +25,8 @@ class OnnxDetector:
         self.size = int(ast.literal_eval(meta.get("imgsz", "[640, 640]"))[0])
         self.conf = conf
 
-    def detect(self, image):
+    def detect(self, image, conf=None):
+        thr = self.conf if conf is None else conf
         import cv2
         import numpy as np
         h, w = image.shape[:2]; s = self.size
@@ -36,7 +37,7 @@ class OnnxDetector:
         x = canvas[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
         out = self.sess.run(None, {self.inp: np.ascontiguousarray(x)})[0][0].T  # (N, 4+nc)
         scores = out[:, 4:]; cls = scores.argmax(1); conf = scores.max(1)
-        keep = conf >= self.conf
+        keep = conf >= thr
         out, cls, conf = out[keep], cls[keep], conf[keep]
         cx, cy, bw, bh = out[:, 0], out[:, 1], out[:, 2], out[:, 3]
         boxes = np.stack([(cx - bw / 2 - left) / r, (cy - bh / 2 - top) / r,
@@ -46,7 +47,7 @@ class OnnxDetector:
         for c in np.unique(cls):  # per-class NMS, like Ultralytics
             idx = np.where(cls == c)[0]
             b = boxes[idx]; xywh = np.c_[b[:, :2], b[:, 2:] - b[:, :2]].tolist()
-            for k in np.array(cv2.dnn.NMSBoxes(xywh, conf[idx].tolist(), self.conf, 0.7)).flatten():
+            for k in np.array(cv2.dnn.NMSBoxes(xywh, conf[idx].tolist(), thr, 0.7)).flatten():
                 i = idx[k]
                 dets.append(Detection(self.names[int(c)], float(conf[i]), tuple(float(v) for v in boxes[i])))
         return sorted(dets, key=lambda d: -d.confidence)
@@ -71,9 +72,9 @@ class RoadDamageDetector:
         self.names = [names.get(i, CLASS_NAMES[i] if i < len(CLASS_NAMES) else str(i))
                       for i in range(max(len(names), len(CLASS_NAMES)))]
 
-    def detect(self, image) -> list[Detection]:
+    def detect(self, image, conf=None) -> list[Detection]:
         """Run detection on a BGR numpy image."""
-        result = self.model.predict(image, conf=self.conf, verbose=False)[0]
+        result = self.model.predict(image, conf=self.conf if conf is None else conf, verbose=False)[0]
         dets = []
         for box in result.boxes:
             cls = int(box.cls[0])

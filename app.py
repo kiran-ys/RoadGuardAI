@@ -5,7 +5,7 @@ from pathlib import Path
 from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, url_for
 
 from roadguard import database
-from roadguard.config import DISPLAY_NAMES, ROAD_IMPORTANCE, UPLOAD_DIR
+from roadguard.config import CONF_THRESHOLD, DISPLAY_NAMES, ROAD_IMPORTANCE, UPLOAD_DIR
 from roadguard.geo import exif_gps
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
@@ -15,6 +15,9 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
 UPLOAD_DIR.mkdir(exist_ok=True)
 _detector = None
+# Upload-page sensitivity -> confidence threshold. Close-ups and small web images score lower
+# than the dashcam-style training photos, so "high" helps there (with more false alarms).
+SENSITIVITY = {"normal": CONF_THRESHOLD, "high": 0.10, "very_high": 0.05}
 
 
 def get_detector():
@@ -57,6 +60,7 @@ def analyze():
     if lat is None and ext in IMAGE_EXT and (gps := exif_gps(src)):
         lat, lon = gps
     road_type = request.form.get("road_type") or None
+    conf = SENSITIVITY.get(request.form.get("sensitivity", "normal"), CONF_THRESHOLD)
     try:
         detector = get_detector()
     except Exception as e:  # missing weights / ultralytics
@@ -66,16 +70,16 @@ def analyze():
     conn = database.connect()
     if ext in IMAGE_EXT:
         out = UPLOAD_DIR / f"{uid}_out.jpg"
-        results = pipeline.process_image(src, detector, conn, out, lat, lon, road_type)
+        results = pipeline.process_image(src, detector, conn, out, lat, lon, road_type, conf=conf)
         kind = "image"
     else:
         out = UPLOAD_DIR / f"{uid}_out.mp4"
-        results = pipeline.process_video(src, detector, conn, out, lat, lon, road_type)
+        results = pipeline.process_video(src, detector, conn, out, lat, lon, road_type, conf=conf)
         kind = "video"
     conn.close()
     results.sort(key=lambda r: -r["priority_score"])
     return render_template("result.html", results=results, output=out.name, kind=kind,
-                           lat=lat, lon=lon)
+                           lat=lat, lon=lon, conf=conf)
 
 
 @app.route("/uploads/<path:name>")

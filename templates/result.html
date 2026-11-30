@@ -6,7 +6,7 @@
 <p class="muted small">Video saved as MP4; if your browser cannot play it, <a href="/uploads/{{ output }}">download it</a>.</p>{% endif %}
 </div>
 <h2>{{ results|length }} detection{{ '' if results|length == 1 else 's' }}</h2>
-{% if not results %}<p class="muted">No road damage found above the confidence threshold.</p>{% else %}
+{% if not results %}<p class="muted">No road damage found above the {{ (conf*100)|round|int }}% confidence threshold.{% if conf > 0.1 %} For close-ups or small images, try again with <a href="{{ url_for('index') }}">sensitivity High</a>.{% endif %}</p>{% else %}
 <table><tr><th>Damage</th><th>Confidence</th><th>Severity</th><th>Area</th><th>Priority</th><th>Why this priority</th></tr>
 {% for r in results %}<tr>
 <td>{{ display.get(r.damage_type, r.damage_type) }}</td><td>{{ '%.0f'|format(r.confidence*100) }}%</td>

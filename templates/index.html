@@ -11,6 +11,10 @@
       {% for r in road_types %}<option value="{{ r }}">{{ r.replace('_',' ').title() }}</option>{% endfor %}</select></label>
   </div>
   <p class="muted small">If left blank, GPS is read from the photo's EXIF data when available. <a href="#" onclick="navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(6);lon.value=p.coords.longitude.toFixed(6)});return false">Use my location</a></p>
+  <label>Detection sensitivity<select name="sensitivity">
+    <option value="normal">Normal (20%) – dashcam / full road photos</option>
+    <option value="high">High (10%) – close-ups, small images</option>
+    <option value="very_high">Very high (5%) – show every possible damage</option></select></label>
   <button type="submit">Analyze</button>
 </form>
 {% endblock %}
