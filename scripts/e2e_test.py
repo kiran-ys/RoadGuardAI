@@ -77,7 +77,26 @@ for f in frames:
         w.write(f)
 w.release()
 r = c.post("/analyze", data={"file": open(vid, "rb"), "lat": "12.95", "lon": "77.60"}, content_type="multipart/form-data")
-check("video analysis", r.status_code == 200 and b"_out.mp4" in r.data)
+vm = re.search(rb'/uploads/([0-9a-f]+_out\.(mp4|webm))', r.data)
+check("video analysis", r.status_code == 200 and vm is not None, f"({vm.group(2).decode() if vm else 'no output'})")
+if vm:
+    vout = A.UPLOAD_DIR / vm.group(1).decode(); cap = cv2.VideoCapture(str(vout))
+    fourcc = int(cap.get(cv2.CAP_PROP_FOURCC)).to_bytes(4, "little").decode(errors="replace"); cap.release()
+    check("video plays in browsers (H.264 or VP8)", fourcc.lower() in ("avc1", "h264", "vp80", "vp8 "), f"(codec {fourcc})")
+
+# Robustness of the web app itself
+bad = tmp / "fake.jpg"; bad.write_bytes(b"not an image")
+r = c.post("/analyze", data={"file": open(bad, "rb")}, content_type="multipart/form-data")
+check("corrupt image gives a friendly error", r.status_code == 200 and b"Could not read" in r.data)
+r = c.post("/analyze", data={"file": (open(bad, "rb"), "x.exe")}, content_type="multipart/form-data")
+check("wrong file type rejected", r.status_code == 200 and b"Unsupported" in r.data)
+check("invalid status rejected", c.post("/status/1", data={"status": "Hacked"}).status_code == 400)
+# One upload with several detections must not count itself as repeat reports
+multi = [x for x in c.get("/api/detections").json if x["source_file"].endswith(".jpg")]
+by_file = {}
+for x in multi:
+    by_file.setdefault(x["source_file"], set()).add(x["recurrence"])
+check("same-photo detections share one recurrence value", all(len(v) == 1 for v in by_file.values()))
 
 d = c.get("/dashboard")
 check("dashboard loads", d.status_code == 200 and b"Maintenance queue" in d.data)

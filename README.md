@@ -2,11 +2,25 @@
 
 Severity-aware road damage detection and maintenance prioritization using deep learning (YOLO).
 
+**Live demo:** https://roadguard-ai-isca.onrender.com (free plan: first visit after 15 idle minutes takes ~50 s to wake up)
+
+## Final results (RDD2022 India + Czech, 2,107 validation images, 30 epochs on Apple M4)
+| Model | Precision | Recall | F1 | mAP50 | mAP50-95 | FPS |
+|---|---|---|---|---|---|---|
+| YOLO11n | 0.363 | 0.359 | 0.361 | 0.324 | 0.137 | 42 |
+| **YOLOv8n (used in the app)** | **0.405** | 0.340 | **0.370** | **0.337** | **0.144** | 40 |
+
+The app runs YOLOv8n as a 12 MB ONNX model (`weights/best.onnx`) with onnxruntime, so it needs no PyTorch on the server.
+`python scripts/e2e_test.py --weights weights/best.onnx` checks the whole app (20 checks, all pass).
+
+**Known limit:** the model learned from dashcam-style road views. Close-up or tiny web photos score lower —
+use *Detection sensitivity: High* on the upload page, and fine-tune on local photos (`domain_study.py --local`) to fix it properly.
+
 ## Project structure
 ```
 app.py                 Flask web app (upload, results, dashboard)
 roadguard/config.py    All thresholds and weights (one place = transparent)
-roadguard/detector.py  YOLO detector wrapper
+roadguard/detector.py  YOLO detector (PyTorch .pt, or light ONNX .onnx for hosting)
 roadguard/severity.py  Low / Medium / High from damage area + pixel coverage
 roadguard/priority.py  0–100 priority score with per-factor breakdown
 roadguard/database.py  SQLite storage, recurrence lookup, statistics
@@ -46,7 +60,7 @@ out of the official 13 GB figshare zip (resumable; `--list` shows sizes).
 python scripts/download_rdd.py India Czech
 python scripts/prepare_rdd.py --src datasets/RDD2022 --out datasets/rdd_yolo --countries India Japan Czech
 python scripts/train.py --data datasets/rdd_yolo/data.yaml --models yolov8n.pt yolo11n.pt --epochs 50
-mkdir -p weights && cp runs/train/yolo11n/weights/best.pt weights/best.pt
+scripts/after_training.sh   # evaluates, picks the best model, runs all research + tests, exports ONNX
 python scripts/evaluate.py --data datasets/rdd_yolo/data.yaml --weights runs/train/*/weights/best.pt
 python scripts/robustness.py --data datasets/rdd_yolo/data.yaml --weights weights/best.pt
 python scripts/domain_study.py --data datasets/rdd_yolo/data.yaml --weights weights/best.pt   # India vs Czech (+ --local later)
@@ -55,8 +69,13 @@ python scripts/plot_results.py
 
 Web app:
 ```bash
-python app.py   # open http://127.0.0.1:5000
+python app.py   # open http://127.0.0.1:5000  (macOS: PORT=5050 python app.py, port 5000 is used by AirPlay)
 ```
+
+## Deployment (free, Render.com)
+`render.yaml` + `requirements-deploy.txt` deploy the app without PyTorch. In Render: **New → Blueprint →** this repo.
+Every push to `main` redeploys automatically. Free plan: sleeps when idle; uploaded reports reset on restart
+(60 demo reports are re-seeded each start).
 
 ## Tuning
 Severity thresholds, damage-type risk, priority weights and road-importance values are all in `roadguard/config.py`.

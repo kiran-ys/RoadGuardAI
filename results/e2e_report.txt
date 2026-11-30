@@ -9,11 +9,16 @@ END-TO-END TEST: ALL PASSED  (model: weights/best.onnx)
 [PASS] image Czech_Czech_000406 -> 1 detections
 [PASS] image Czech_Czech_000454 -> 1 detections
 [PASS] model finds damage on most labelled images (8/8 images)
-[PASS] repeat report detected (max recurrence 2)
-[PASS] video analysis
+[PASS] repeat report detected (max recurrence 1)
+[PASS] video analysis (mp4)
+[PASS] video plays in browsers (H.264 or VP8) (codec h264)
+[PASS] corrupt image gives a friendly error
+[PASS] wrong file type rejected
+[PASS] invalid status rejected
+[PASS] same-photo detections share one recurrence value
 [PASS] dashboard loads
-[PASS] detections saved with GPS (23 rows)
+[PASS] detections saved with GPS (19 rows)
 [PASS] status update
-Severity mix: {'High': 6, 'Medium': 8, 'Low': 9}   Priority bands: {'Urgent': 4, 'High': 17, 'Medium': 2}
+Severity mix: {'High': 4, 'Medium': 6, 'Low': 9}   Priority bands: {'Urgent': 2, 'High': 9, 'Medium': 8}
 Total detections on 8 real images: 13
 Annotated samples saved in results/samples/ (8 images)

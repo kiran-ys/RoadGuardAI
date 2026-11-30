@@ -14,10 +14,10 @@ Status key: ✅ done · 🔲 to do
 - 🔲 Capture 100–200 local road photos with phone GPS on, label them (Roboflow or LabelImg)
 - **Done when:** `datasets/rdd_yolo/data.yaml` exists and a local test set is labelled
 
-## Phase 3 — Model training (Week 2–4)
-- 🔲 Quick test: train `yolo11n.pt` for 5 epochs to confirm everything runs
-- 🔲 Full training on Google Colab GPU: `yolov8n` and `yolo11n`, 50+ epochs
-- 🔲 Copy the best `best.pt` to `weights/best.pt`
+## Phase 3 — Model training (Week 2–4) ✅
+- ✅ Quick test run on synthetic data
+- ✅ Trained `yolo11n` (mAP50 0.324) and `yolov8n` (mAP50 0.337), 30 epochs each on Apple M4
+- ✅ YOLOv8n chosen → `weights/best.pt`, exported to `weights/best.onnx` for hosting
 - **Done when:** the model draws correct boxes on new road photos
 
 ## Phase 4 — Severity & priority engine (Week 3) ✅
@@ -29,7 +29,7 @@ Status key: ✅ done · 🔲 to do
 ## Phase 5 — Web app & database (Week 4) ✅
 - ✅ Upload image/video → annotated result (`app.py`, `roadguard/pipeline.py`)
 - ✅ SQLite storage with GPS and repeat-report count (`roadguard/database.py`)
-- 🔲 Test with the trained model on real road videos
+- ✅ Tested end to end with real road images and video (`scripts/e2e_test.py`, 20 checks pass)
 - **Done when:** a road video upload gives correct annotated output
 
 ## Phase 6 — Dashboard (Week 5) ✅ (demo data: scripts/seed_demo.py)
@@ -37,11 +37,15 @@ Status key: ✅ done · 🔲 to do
 - ✅ Sample geotagged data (`scripts/seed_demo.py`); works offline
 - **Done when:** a full demo runs: upload → result → dashboard → mark Repaired
 
-## Phase 7 — Research & evaluation (Week 5–6)
-- 🔲 Model comparison: `scripts/evaluate.py` → precision, recall, F1, mAP, FPS
-- 🔲 Robustness: `scripts/robustness.py` → shadow, dark, bright, blur
-- 🔲 Local-domain study: test on Indian photos → fine-tune briefly → test again
+## Phase 7 — Research & evaluation (Week 5–6) ✅ (local photos pending)
+- ✅ Model comparison → `results/model_comparison.csv`
+- ✅ Robustness → `results/robustness.csv`
+- ✅ India vs Czech → `results/local_domain.csv`
+- 🔲 Local Indian photos: test → fine-tune briefly → test again
 - **Done when:** three results tables are ready for the report
+
+## Phase 9 — Deployment ✅
+- ✅ Live on Render free plan: https://roadguard-ai-isca.onrender.com (ONNX model, no PyTorch)
 
 ## Phase 8 — Report & presentation (Week 6–7) — template: docs/REPORT_TEMPLATE.md
 - 🔲 Add screenshots and results tables to the PPT

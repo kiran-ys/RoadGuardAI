@@ -68,15 +68,20 @@ def analyze():
 
     from roadguard import pipeline
     conn = database.connect()
-    if ext in IMAGE_EXT:
-        out = UPLOAD_DIR / f"{uid}_out.jpg"
-        results = pipeline.process_image(src, detector, conn, out, lat, lon, road_type, conf=conf)
-        kind = "image"
-    else:
-        out = UPLOAD_DIR / f"{uid}_out.mp4"
-        results = pipeline.process_video(src, detector, conn, out, lat, lon, road_type, conf=conf)
-        kind = "video"
-    conn.close()
+    try:
+        if ext in IMAGE_EXT:
+            out = UPLOAD_DIR / f"{uid}_out.jpg"
+            results = pipeline.process_image(src, detector, conn, out, lat, lon, road_type, conf=conf)
+            kind = "image"
+        else:
+            results, out = pipeline.process_video(src, detector, conn, UPLOAD_DIR / f"{uid}_out.mp4",
+                                                  lat, lon, road_type, conf=conf)
+            kind = "video"
+    except ValueError as e:  # unreadable / corrupt file
+        src.unlink(missing_ok=True)
+        return render_template("index.html", error=str(e))
+    finally:
+        conn.close()
     results.sort(key=lambda r: -r["priority_score"])
     return render_template("result.html", results=results, output=out.name, kind=kind,
                            lat=lat, lon=lon, conf=conf)
@@ -98,8 +103,12 @@ def dashboard():
 @app.route("/status/<int:det_id>", methods=["POST"])
 def status(det_id):
     conn = database.connect()
-    database.set_status(conn, det_id, request.form["status"])
-    conn.close()
+    try:
+        database.set_status(conn, det_id, request.form.get("status", ""))
+    except ValueError:
+        return "Invalid status", 400
+    finally:
+        conn.close()
     return redirect(url_for("dashboard"))
 
 
