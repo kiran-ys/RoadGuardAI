@@ -1,0 +1,7 @@
+# Light install for free hosting (no PyTorch): ONNX model + onnxruntime
+flask>=3.0
+gunicorn>=22.0
+onnxruntime>=1.17
+opencv-python-headless>=4.9
+numpy>=1.26
+pillow>=10.0

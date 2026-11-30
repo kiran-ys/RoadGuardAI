@@ -1,0 +1,15 @@
+# Render.com free web service. Push this repo to GitHub, then in Render: New > Blueprint > pick the repo.
+services:
+  - type: web
+    name: roadguard-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-deploy.txt
+    startCommand: python scripts/seed_demo.py --path /tmp/roadguard.db && gunicorn -w 1 --threads 2 -t 300 -b 0.0.0.0:$PORT app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ROADGUARD_MODEL
+        value: weights/best.onnx
+      - key: ROADGUARD_DB
+        value: /tmp/roadguard.db
