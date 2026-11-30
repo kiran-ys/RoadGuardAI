@@ -64,3 +64,12 @@ Tip: train on Google Colab (free GPU) if your laptop has no GPU, then download `
 - Train on Colab instead of your own internet: upload `RoadGuard_Colab_Training.ipynb`
 - Everything in one go on good internet: `scripts/run_all.sh` (or `scripts/run_all.sh 3` for a quick check)
 - Report charts from result CSVs: `python scripts/plot_results.py`; report outline: `docs/REPORT_TEMPLATE.md`
+
+## Offline dry run (no download)
+```bash
+python scripts/make_synthetic.py                       # 120 fake road images
+python scripts/train.py --data datasets/synthetic/data.yaml --models weights/yolo11n.pt --epochs 3 --imgsz 320
+python scripts/calibrate_severity.py --data datasets/synthetic/data.yaml
+```
+Synthetic results only prove the pipeline runs; they are not real accuracy.
+After real training, run `calibrate_severity.py` on `datasets/rdd_yolo/data.yaml` to set severity thresholds (Phase 4).
