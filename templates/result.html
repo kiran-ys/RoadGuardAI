@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block body %}
+<h1>Analysis result</h1>
+<div class="card">
+{% if kind == 'image' %}<img class="out" src="/uploads/{{ output }}" alt="Annotated road image">
+{% else %}<video class="out" src="/uploads/{{ output }}" controls></video>
+<p class="muted small">Video saved as MP4; if your browser cannot play it, <a href="/uploads/{{ output }}">download it</a>.</p>{% endif %}
+</div>
+<h2>{{ results|length }} detection{{ '' if results|length == 1 else 's' }}</h2>
+{% if not results %}<p class="muted">No road damage found above the confidence threshold.</p>{% else %}
+<table><tr><th>Damage</th><th>Confidence</th><th>Severity</th><th>Area</th><th>Priority</th><th>Why this priority</th></tr>
+{% for r in results %}<tr>
+<td>{{ display.get(r.damage_type, r.damage_type) }}</td><td>{{ '%.0f'|format(r.confidence*100) }}%</td>
+<td><span class="sev {{ r.severity|lower }}">{{ r.severity }}</span></td>
+<td>{{ '%.2f'|format(r.area_ratio*100) }}%</td>
+<td><b>{{ r.priority_score }}</b> · {{ r.priority_band }}</td>
+<td class="small">{% for k, v in r.priority_breakdown.contributions.items() %}{{ k.replace('_',' ') }} +{{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+</tr>{% endfor %}</table>{% endif %}
+<p><a class="btn" href="/">Analyze another</a> <a class="btn" href="/dashboard">Open dashboard</a></p>
+{% endblock %}

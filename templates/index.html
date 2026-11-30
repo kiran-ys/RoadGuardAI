@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Detect road damage</h1>
+<p class="muted">Upload a road image or video. RoadGuard AI detects damage, rates its severity and assigns a maintenance priority.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form class="card" action="/analyze" method="post" enctype="multipart/form-data">
+  <label>Image or video<input type="file" name="file" accept="image/*,video/*" required></label>
+  <div class="row">
+    <label>Latitude (optional)<input name="lat" id="lat" placeholder="12.9716"></label>
+    <label>Longitude (optional)<input name="lon" id="lon" placeholder="77.5946"></label>
+    <label>Road type (optional)<select name="road_type"><option value="">Unknown</option>
+      {% for r in road_types %}<option value="{{ r }}">{{ r.replace('_',' ').title() }}</option>{% endfor %}</select></label>
+  </div>
+  <p class="muted small">If left blank, GPS is read from the photo's EXIF data when available. <a href="#" onclick="navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(6);lon.value=p.coords.longitude.toFixed(6)});return false">Use my location</a></p>
+  <button type="submit">Analyze</button>
+</form>
+{% endblock %}

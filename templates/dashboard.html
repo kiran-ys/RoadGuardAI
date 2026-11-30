@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block body %}
+<h1>Road condition dashboard</h1>
+<div class="kpis">
+  <div class="card"><div class="kpi">{{ stats.total }}</div>Total detections</div>
+  <div class="card"><div class="kpi">{{ stats.by_band.get('Urgent',0) + stats.by_band.get('High',0) }}</div>Urgent + High priority</div>
+  <div class="card"><div class="kpi">{{ stats.by_status.get('Pending',0) }}</div>Pending repair</div>
+  <div class="card"><div class="kpi">{{ stats.by_status.get('Repaired',0) }}</div>Repaired</div>
+</div>
+<div class="grid2">
+  <div class="card"><h3>Damage locations</h3><div id="map"></div><p class="muted small">Only detections with GPS appear on the map.</p></div>
+  <div class="card"><h3>Severity distribution</h3><canvas id="sev"></canvas><h3>Damage types</h3><canvas id="types"></canvas></div>
+</div>
+<h2>Maintenance queue (highest priority first)</h2>
+<table><tr><th>#</th><th>When</th><th>Damage</th><th>Severity</th><th>Priority</th><th>Repeat reports</th><th>Location</th><th>Status</th></tr>
+{% for r in rows %}<tr>
+<td>{{ r.id }}</td><td class="small">{{ r.created_at }}</td><td>{{ display.get(r.damage_type, r.damage_type) }}</td>
+<td><span class="sev {{ r.severity|lower }}">{{ r.severity }}</span></td><td><b>{{ r.priority_score }}</b> · {{ r.priority_band }}</td>
+<td>{{ r.recurrence }}</td>
+<td class="small">{% if r.latitude %}{{ '%.5f'|format(r.latitude) }}, {{ '%.5f'|format(r.longitude) }}{% else %}—{% endif %}</td>
+<td><form method="post" action="/status/{{ r.id }}"><select name="status" onchange="this.form.submit()">
+{% for s in statuses %}<option {{ 'selected' if s == r.status }}>{{ s }}</option>{% endfor %}</select></form></td>
+</tr>{% endfor %}</table>
+<script>
+const rows = {{ rows|tojson }}, stats = {{ stats|tojson }}, names = {{ display|tojson }};
+const sevColor = {Low:'#4FA3D9', Medium:'#F2B233', High:'#E4572E'};
+const map = L.map('map').setView([12.9716, 77.5946], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(map);
+const pts = [];
+rows.filter(r => r.latitude != null).forEach(r => {
+  pts.push([r.latitude, r.longitude]);
+  L.circleMarker([r.latitude, r.longitude], {radius: 6 + r.priority_score/12, color: sevColor[r.severity], fillOpacity: .7})
+   .bindPopup(`<b>${names[r.damage_type]||r.damage_type}</b><br>Severity: ${r.severity}<br>Priority: ${r.priority_score} (${r.priority_band})<br>Status: ${r.status}`).addTo(map);
+});
+if (pts.length) map.fitBounds(pts, {padding:[30,30], maxZoom:16});
+const sevKeys = ['Low','Medium','High'];
+new Chart(sev, {type:'bar', data:{labels:sevKeys, datasets:[{label:'Detections', data:sevKeys.map(k=>stats.by_severity[k]||0), backgroundColor:sevKeys.map(k=>sevColor[k])}]}, options:{plugins:{legend:{display:false}}}});
+const tk = Object.keys(stats.by_type);
+new Chart(types, {type:'bar', data:{labels:tk.map(k=>names[k]||k), datasets:[{label:'Detections', data:tk.map(k=>stats.by_type[k]), backgroundColor:'#4FA3D9'}]}, options:{indexAxis:'y', plugins:{legend:{display:false}}}});
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+# RoadGuard AI — Team 8
+
+Severity-aware road damage detection and maintenance prioritization using deep learning (YOLO).
+
+## Project structure
+```
+app.py                 Flask web app (upload, results, dashboard)
+roadguard/config.py    All thresholds and weights (one place = transparent)
+roadguard/detector.py  YOLO detector wrapper
+roadguard/severity.py  Low / Medium / High from damage area + pixel coverage
+roadguard/priority.py  0–100 priority score with per-factor breakdown
+roadguard/database.py  SQLite storage, recurrence lookup, statistics
+roadguard/pipeline.py  detect → severity → priority → store → annotate (image & video)
+scripts/prepare_rdd.py RDD2022 XML → YOLO format
+scripts/train.py       Train one or more YOLO models
+scripts/evaluate.py    Precision, recall, F1, mAP, speed → CSV
+scripts/robustness.py  Shadow / dark / bright / blur test → CSV
+tests/test_core.py     Unit tests for severity, priority, recurrence
+```
+
+## Development phases
+
+| Phase | Goal | Files | Done when |
+|---|---|---|---|
+| 1. Setup | Environment ready | requirements.txt | `pip install` works, tests pass |
+| 2. Data | Dataset in YOLO format | scripts/prepare_rdd.py | `data.yaml` created |
+| 3. Model | Trained detector | scripts/train.py | `weights/best.pt` exists |
+| 4. Severity + Priority | Score each detection | severity.py, priority.py | tests pass, scores look sensible |
+| 5. Web app + DB | Upload → annotated result, saved | app.py, pipeline.py, database.py | image & video work in browser |
+| 6. Dashboard | Map, charts, status queue | templates/dashboard.html | status updates, map shows points |
+| 7. Research | Model comparison, robustness, Indian roads | evaluate.py, robustness.py | CSV results + report tables |
+
+Phases 4–6 can be built and tested before training finishes (use any YOLO weights temporarily).
+
+## How to run
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+```
+
+Data (download RDD2022 from its official source into `datasets/RDD2022`):
+```bash
+python scripts/prepare_rdd.py --src datasets/RDD2022 --out datasets/rdd_yolo --countries India Japan Czech
+python scripts/train.py --data datasets/rdd_yolo/data.yaml --models yolov8n.pt yolo11n.pt --epochs 50
+mkdir -p weights && cp runs/train/yolo11n/weights/best.pt weights/best.pt
+python scripts/evaluate.py --data datasets/rdd_yolo/data.yaml --weights runs/train/*/weights/best.pt
+python scripts/robustness.py --data datasets/rdd_yolo/data.yaml --weights weights/best.pt
+```
+
+Web app:
+```bash
+python app.py   # open http://127.0.0.1:5000
+```
+
+## Tuning
+Severity thresholds, damage-type risk, priority weights and road-importance values are all in `roadguard/config.py`.
+Tip: train on Google Colab (free GPU) if your laptop has no GPU, then download `best.pt`.
+
+## Offline / low-internet work
+- Demo dashboard without a model: `python scripts/seed_demo.py` then `ROADGUARD_DB=demo.db python app.py` → /dashboard
+  (map tiles and charts load from the internet; the table works offline)
+- Train on Colab instead of your own internet: upload `RoadGuard_Colab_Training.ipynb`
+- Everything in one go on good internet: `scripts/run_all.sh` (or `scripts/run_all.sh 3` for a quick check)
+- Report charts from result CSVs: `python scripts/plot_results.py`; report outline: `docs/REPORT_TEMPLATE.md`
