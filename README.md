@@ -60,7 +60,7 @@ Tip: train on Google Colab (free GPU) if your laptop has no GPU, then download `
 
 ## Offline / low-internet work
 - Demo dashboard without a model: `python scripts/seed_demo.py` then `ROADGUARD_DB=demo.db python app.py` → /dashboard
-  (map tiles and charts load from the internet; the table works offline)
+  (charts and map controls work offline; map background tiles need internet once, then are cached)
 - Train on Colab instead of your own internet: upload `RoadGuard_Colab_Training.ipynb`
 - Everything in one go on good internet: `scripts/run_all.sh` (or `scripts/run_all.sh 3` for a quick check)
 - Report charts from result CSVs: `python scripts/plot_results.py`; report outline: `docs/REPORT_TEMPLATE.md`
