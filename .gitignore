@@ -18,3 +18,11 @@ train_v8n.log
 
 # The light ONNX model is shipped for free hosting
 !weights/best.onnx
+
+# report build scratch (template is the college's, kept local)
+docs/report_build/unpacked/
+docs/report_build/out/
+docs/report_build/html/
+docs/report_build/template.docx
+docs/report_build/*.png
+docs/report_build/*.pdf
